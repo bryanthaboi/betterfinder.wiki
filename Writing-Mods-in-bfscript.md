@@ -1,0 +1,31 @@
+# Writing mods in bfscript
+
+bfscript is typed JSON, not JavaScript embedded in JSON. Use `runtime: "jsc-ir/1"`, an entry ending in `.bfscript.json`, and `format: 1`. A function bound to a hook uses its versioned signature. Hook arguments are `context` and `input`.
+
+This complete program supplies an image-dimensions column; the manifest must also declare the column, bind its handler, and grant selection reads plus column UI access.
+
+```json
+{"format":1,"functions":{"dimensions":{"signature":"column.values@1","body":[
+  {"return":{"await":{"call":"media.imageDimensions","args":[{"get":["input","items"]}]}}}
+]}}}
+```
+
+Strings, numbers, booleans and null are literals. Wrap object construction in `record`, lists in `list`, and variable/field reads in `get`. Paths may include list indexes. `call` invokes a catalog function; `fn` invokes a local helper. Async catalog calls must be inside `await`.
+
+Statements are `let` (optional explicit `type`), `set`, `append`, `if` with `then` and optional `else`, `forEach`, `return`, `do`, `fail`, and `checkCancelled`. Use `do` for a result you do not return. Variables cannot shadow existing bindings; `context` and `input` are reserved.
+
+```json
+{"if":{"isNull":{"get":["root"]}},"then":[{"return":{"record":{"items":{"list":[]}}}}]}
+```
+
+Check nullable results before `unwrap`. A declared type can be a catalog type name, a primitive, or a structured list/optional type. The checker requires compatible record fields and a return on every non-void path. Helpers must not recurse.
+
+Loops require a literal `max` within the catalog bound; include `{"checkCancelled":true}` in each loop body. See [Recent Downloads](https://github.com/bryanthaboi/betterfinder/blob/main/examples/recent-downloads/scripts/main.bfscript.json) for a bounded list transformation, optional-root handling and record construction. That example intentionally shows only one page.
+
+Operators include comparisons (`eq`, `lt`, `ge`), arithmetic (`add`, `sub`, `mul`, `div`), boolean (`and`, `or`, `not`), strings (`concat`, `trim`, `startsWith`, `endsWith`, `substring`, `replace`), collections (`length`, `index`, `slice`) and optionals (`isNull`, `unwrap`, `coalesce`). No arbitrary properties, code evaluation, unbounded loops or native filesystem APIs are available.
+
+Use [Zip Selection](https://github.com/bryanthaboi/betterfinder/blob/main/examples/zip-selection/README.md) for a command and destination picker. Validate after each edit; [diagnostics](Troubleshooting) identify a JSON pointer and a fix. Consult [catalog types and limits](API-Reference) rather than inventing fields.
+
+## Author tests
+
+Script packages can include direct `tests/*.bftest.json` files. Each names a declared hook, supplies a catalog-typed `input` and exactly one expectation: `equals`, `contains`, `matches` or `error`. Use `handler` when multiple functions bind the same hook. `matches` applies to string outputs. Data-only packages cannot have handler tests. See [Rename Guard tests](https://github.com/bryanthaboi/betterfinder/blob/main/examples/rename-guard/tests/trailing-space.bftest.json) and [Zip Selection empty input](https://github.com/bryanthaboi/betterfinder/blob/main/examples/zip-selection/tests/empty-selection.bftest.json). CLI static validation checks fixture shape and types; a configured runtime runner must execute assertions. Manual visible-effect checklists live under each example’s `fixtures/` and do not count as automated execution.
