@@ -1,6 +1,6 @@
 # betterfinder mod API 1.0.0
 
-Generated from the ModKit catalog (digest `f88f29feb22bb3068db1237eed6631f0c5baa3c7f643ec475074c1cd05ffe597`). Manifest version 1, script format 1, toolchain `modkit/1.0.0 bfscript/1`.
+Generated from the ModKit catalog (digest `abcce8e4215c47a0fab68883b66a11f9ecbef42ea4238e979b520707e0d7bfc5`). Manifest version 1, script format 1, toolchain `modkit/1.0.0 bfscript/1`.
 
 ## Limits
 
@@ -168,7 +168,7 @@ Queued copy/move/trash/rename through the shared file operation queue.
 | `operations.copy` (user gesture) (batch ≤ 128) | `items: FileRef[], destination: FileRef, conflict: ConflictPolicy` | `OperationTicket` | `fs.read (scope: selection|root)`, `fs.write (scope: destination|root)` | 2000 ms | yes | reject | `notGranted`, `limitExceeded` |
 | `operations.move` (user gesture) (batch ≤ 128) | `items: FileRef[], destination: FileRef, conflict: ConflictPolicy` | `OperationTicket` | `fs.read (scope: selection|root)`, `fs.write (scope: destination|root)` | 2000 ms | yes | reject | `notGranted`, `limitExceeded`, `denied` |
 | `operations.trash` (user gesture) (batch ≤ 128) | `items: FileRef[]` | `OperationTicket` | `fs.write (scope: selection|root)` | 2000 ms | yes | reject | `notGranted`, `limitExceeded`, `denied` |
-| `operations.rename` (user gesture) | `item: FileRef, newName: string` | `OperationTicket` | `fs.write (scope: selection|root)` | 2000 ms | yes | reject | `notGranted`, `invalidName`, `denied` |
+| `operations.rename` (user gesture) | `item: FileRef, newName: string` | `OperationTicket` | `fs.write (scope: selection|root)` | 2000 ms | yes | reject | `notGranted`, `invalidName`, `limitExceeded`, `denied` |
 | `operations.status` | `operationId: string` | `OperationStatus` | none | 1000 ms | yes | reject | `notFound` |
 | `operations.cancel` | `operationId: string` | `boolean` | none | 1000 ms | yes | reject | `notFound` |
 
@@ -441,6 +441,7 @@ One cell value, keyed by item handle.
 | `text` | `string` | no |  |
 | `number` | `number` | no |  |
 | `sortKey` | `string` | no |  |
+| `label` | `string` | no |  |
 
 ### `ImageInfo`
 

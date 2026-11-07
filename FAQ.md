@@ -24,6 +24,6 @@ no. validate now runs a real dry run and tests, but the app still needs prefligh
 
 yes. every release in the index is signed with the authors key and the app rejects unsigned or mismatched ones. signing says who published it, not that its safe. [publishing](Publishing-to-the-Mod-Index).
 
-## can an agent publish for me?
+## can a client publish for me?
 
 only through the actual server's supported tools and explicit native confirmation for external actions. see [mcp](Using-the-MCP-Server). in the app: mods → start mcp server, then copy mcp config.

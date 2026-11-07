@@ -22,6 +22,6 @@ Curated execution operations are `archive.create` and `git.status`. `process.git
 
 Network requests must match the destination and method. Private networks need explicit allowance; HTTP triggers a warning. DNS and redirects require runtime rechecks. Credential destinations must match their use; keep secrets out of settings, source, screenshots and release archives.
 
-The native install flow presents publisher/package information, requested grants and reasons, preflight diagnostics, and a separate enable decision. Users choose roots/destinations; code and agents cannot grant themselves approval. Broader update permissions or changed author keys require renewed consent. Disable removes registrations and revokes runtime authority. Uninstall retains private data unless deletion is selected.
+The native install flow presents publisher/package information, requested grants and reasons, preflight diagnostics, and a separate enable decision. Users choose roots/destinations; code and clients cannot grant themselves approval. Broader update permissions or changed author keys require renewed consent. Disable removes registrations and revokes runtime authority. Uninstall retains private data unless deletion is selected.
 
 See [manifest fields](Manifest-Reference), [hooks](Hooks) and [troubleshooting](Troubleshooting).

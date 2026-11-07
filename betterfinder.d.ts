@@ -76,6 +76,7 @@ declare module "betterfinder" {
     text?: string;
     number?: number;
     sortKey?: string;
+    label?: string;
   }
   /** Image header facts. */
   export interface ImageInfo {
