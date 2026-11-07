@@ -21,7 +21,7 @@ Declare contributions in the manifest and the matching `ui.surfaces` grants. Loc
 
 ## ModUINode
 
-The generated scripting type is called `UINode`; native integrations use Mod UI node representations. This is a data tree, not HTML or an AppKit object. Node types are `vstack`, `hstack`, `text`, `markdown`, `button`, `list`, `progress`, `divider`. Fields include optional `id`, `text`, `label`, `command`, `value`, `children`, `items`. A list item has `id`, `title` and optional `subtitle`.
+The generated scripting type is called `UINode`; native integrations use Mod UI node representations. This is a data tree, not HTML or an AppKit object. Node types are `vstack`, `hstack`, `text`, `markdown`, `button`, `list`, `progress`, `divider`, `textField`. Fields include optional `id`, `text`, `label`, `command`, `placeholder`, `value`, `children`, `items`. A list item has `id`, `title` and optional `subtitle`.
 
 ```ts
 await ui.setPanel("notes", {
@@ -33,6 +33,26 @@ await ui.setPanel("notes", {
 });
 ```
 
-Give meaningful accessibility labels, concise button titles and readable text in both appearances. Button commands must be your declared commands. Do not embed web scripts, arbitrary native controls or filesystem paths that were not granted. The current node catalog has no text-input or PTY control; the terminal example is a bounded command-output panel.
+Give meaningful accessibility labels, concise button titles and readable text in both appearances. Button commands must be your declared commands. Do not embed web scripts, arbitrary native controls or filesystem paths that were not granted. There is no PTY control; the terminal example is a bounded command-output panel.
+
+### Text fields
+
+A `textField` is a single-line input. `text` is its initial value, `placeholder` the hint, and `id` is required if you want to read it back.
+
+```ts
+await ui.setPanel("notes", {
+  type: "vstack",
+  children: [
+    { type: "textField", id: "note", placeholder: "Add a note", command: "add-note", label: "New note" },
+    { type: "button", text: "Add", label: "Add note", command: "add-note" }
+  ]
+});
+```
+
+Pressing Return in the field runs its `command` with args `{ id, value, fields }`: the field's id, its text, and a map of every text field in the panel by id. A button's command receives `{ fields }` with the panel's current values, so a button can submit what was typed. See [Folder Notes](https://github.com/bryanthaboi/betterfinder-mod-folder-notes).
+
+### Current location
+
+`locations.current()` returns the front window's location. For a local folder it also returns `folder`, a `FileRef` scoped to your grants: with `fs.write` `destination` during a user gesture, or `fs.read`/`fs.write` `selection` otherwise. With neither grant it is a reference only and cannot be read or written. See [Drop Stack](https://github.com/bryanthaboi/betterfinder-mod-drop-stack).
 
 Replacement declarations need `ui.override` in addition to ordinary surface access. Availability depends on the running app's adapters; a schema-valid surface does not prove the app has wired it. See [generated manifest](Manifest-Reference) for all required fields and [hooks](Hooks) for deadlines.

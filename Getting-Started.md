@@ -13,17 +13,21 @@ Choose `bfscript`, `ts` or `js`. Templates are `column`, `sidebar`, `toolbar`, `
 
 ## Validate before loading
 
-Inspect every diagnostic, including warnings and `checks`. Static CLI validation currently uses a non-running dry-run adapter: exit 0 can coexist with `dryRun: notRun` and an unusable receipt. `--strict` also fails for incomplete required checks. Static success alone does not authorize enablement.
+Inspect every diagnostic, including warnings and `checks`. `validate` runs the real dry run: it loads the mod in a check host, calls every hook with synthesized input and runs each `tests/*.bftest.json` (see [author tests](Writing-Mods-in-bfscript#author-tests)). The report starts with `PASS` or `FAIL` and `checks:` ends in `dryRun=pass` or `dryRun=fail`. A failed test is `BF8005`, a timeout `BF8006`, a host crash `BF8007`. Exit code is 1 on any error. `--strict` also fails when a required check did not run, which only happens in a build without the check host. Passing validation does not authorize enablement; the app still asks for native grant approval.
 
 ## Load unpacked
 
-The host supports `ModHostController.install(from:developer:true)` with developer mode enabled. It stages an immutable snapshot, runs preflight, and requires native grant approval before enablement. Choose only scratch files or narrowly scoped roots. Do not copy files directly into the immutable Mods store.
+In the app choose **Mods → Load Unpacked Mod…** and pick your mod folder. betterfinder stages an immutable snapshot, runs preflight and asks for native grant approval before enabling it. Choose only scratch files or narrowly scoped roots. Do not copy files into the Mods store by hand.
 
-The current Settings pane has Browse and Installed, not a Development tab or Load Unpacked button. This step needs the app's developer integration; the CLI has no `load` command. Until that integration is exposed, use the host API from a development harness and retain the native approval flow. See [ModHost](https://github.com/bryanthaboi/betterfinder/blob/main/Packages/ModHost/README.md).
+Other entries in the **Mods** menu: **Manage Mods…** opens Settings → Mods, **Install Mod from File…** installs a `.bfmod`, **Safe Mode** disables every mod until you turn it off, **Mod Logs…** shows each mod's log, and **Start MCP Server** / **Copy MCP Config** are covered in [using the MCP server](Using-the-MCP-Server).
 
 ## Hot reload
 
-After an edit, validate again. The host's `reload(id:from:)` API stages and validates a replacement generation; failure retains the previous working generation. An automatic file watcher or reload UI is not established by this guide. Disable the test mod when finished; confirm its contributions disappear.
+Edit your files, then press ⌥⇧⌘R (**Mods → Reload Mods**). Unpacked mods also reload when their files change. A reload stages and validates a new generation; if it fails the previous working generation keeps running, and the diagnostics show in **Mod Logs…**. Disable the test mod when finished and confirm its contributions disappear.
+
+## Install from the index
+
+**Settings → Mods** has two tabs. **Browse** lists the mod index with search, category and sort controls and a Compatible only filter. Pick a mod to see its versions and permissions, then **Install…**: you review the permissions, the app verifies the release signature, size and hash, runs preflight, and only then offers **Enable**. **Installed** lists what you have, with Enable, Run Preflight, Update, Show Folder and Uninstall. **Mods → Install Mod from File…** does the same for a local `.bfmod`.
 
 ## Package
 
@@ -31,4 +35,4 @@ After an edit, validate again. The host's `reload(id:from:)` API stages and vali
 swift run --package-path Packages/ModValidation betterfinder-mod package /tmp/alice.first-mod --out /tmp/alice.first-mod.bfmod
 ```
 
-The reproducible archive has a SHA-256 and adjacent receipt JSON. Packaging can succeed without a runtime dry run; inspect the receipt before distributing. Keep the archive outside the source directory. Continue with [publishing](Publishing-to-the-Mod-Index), [permissions](Permissions) and the [examples](https://github.com/bryanthaboi/betterfinder/blob/main/examples/README.md).
+The reproducible archive has a SHA-256 and adjacent receipt JSON. Packaging runs the same preflight, so a failing dry run blocks it; inspect the receipt before distributing. Keep the archive outside the source directory. Continue with [publishing](Publishing-to-the-Mod-Index), [permissions](Permissions) and the [examples](https://github.com/bryanthaboi/betterfinder/blob/main/examples/README.md).

@@ -2,19 +2,59 @@
 
 Keep source, assets and license in your own repository. The [index repository](https://github.com/bryanthaboi/betterfinder-mod-index) contains metadata only. Nothing in this guide publishes automatically.
 
-1. Validate your source and run visible-effect tests in a scratch window with the actual host. Review permissions, asset provenance and private data. Keep editor files and build output out of the archive.
-2. Package with `betterfinder-mod package ./my-mod --out /tmp/my-mod.bfmod`. Save the archive SHA-256, byte count and receipt. Do not treat a skipped dry run as a passing runtime check.
-3. Create an immutable release tag pointing to the reviewed source commit in your repository. Upload the exact `.bfmod` bytes, license and test evidence. Record the full commit and artifact URL.
-4. Sign ModKit's canonical `{id,version,sha256,api,app}` payload using your author Ed25519 key. Keep private keys outside the mod. Record the author public-key ID and detached base64 signature. The CLI does not supply a signing command.
-5. Run `index-entry` against the exact release archive, supplying repo, artifact URL, tag, commit, key ID and signature. Inspect its output rather than trusting defaults. Save it as `mods/<author>.<name>/listing.json` in your index contribution. CLI help's `meta.json` wording is older than the index's `listing.json` layout.
-6. Submit a PR containing only your listing and optional review icon/screenshots. Explain every permission, license/source provenance, exact release/hash/key, test results and visible behavior. Do not submit generated feed/signature edits.
+## Author signing
 
-```sh
-betterfinder-mod index-entry /tmp/my-mod.bfmod   --repo https://github.com/OWNER/REPO   --release-url https://github.com/OWNER/REPO/releases/download/v1.0.0/my-mod.bfmod   --tag v1.0.0 --commit FULL_40_CHARACTER_COMMIT   --key-id AUTHOR_KEY_ID --signature BASE64_SIGNATURE   --categories WORKFLOW --out /tmp/listing.json
+Every release is signed with an Ed25519 key you own. The app refuses releases that are unsigned, signed with a key the index doesn't list for you, or whose archive doesn't match the listing.
+
+1. Generate an Ed25519 key pair. Keep the private key (raw or base64 file) outside your mod and out of git.
+2. Add `authors/<author>.json` to the index in a PR:
+
+```json
+{
+  "author": "alice",
+  "keys": [
+    {
+      "keyId": "alice:2026-11",
+      "publicKey": "BASE64_PUBLIC_KEY",
+      "validFrom": "2026-11-01T00:00:00Z",
+      "validUntil": "2028-01-01T00:00:00Z"
+    }
+  ]
+}
 ```
 
-Replace every uppercase placeholder. A first author key requires maintainer review; key changes need old-key endorsement or another review. Index signing and author signing establish provenance, not safety. Maintainers verify artifact bytes, author identity, manifest/listing compatibility and full preflight before promotion.
+`keyId` must start with `<author>:`. A first author key needs maintainer review; key changes need old-key endorsement or another review.
 
-The sibling index CONTRIBUTING currently asks for `validate archive --listing listing.json`; the inspected CLI does not accept `--listing`. That integration needs the validator owner before submission CI can complete; do not claim a listing has passed that unavailable check. Placeholder index examples are not installable releases.
+The signature covers the canonical JSON `{api,app,id,sha256,version}` for the release (`api` and `app` are the compatibility ranges, `sha256` is the archive hash). `index-entry` builds and signs it for you.
 
-See [permissions](Permissions), [CLI reference](CLI-Reference) and the index's [contribution instructions](https://github.com/bryanthaboi/betterfinder-mod-index/blob/main/CONTRIBUTING.md).
+## Release steps
+
+1. Validate and check the dry run: `betterfinder-mod validate ./my-mod`. Review permissions and asset provenance. Keep editor files and build output out of the archive.
+2. Package: `betterfinder-mod package ./my-mod --out /tmp/my-mod.bfmod`.
+3. Tag the reviewed commit in your repository and upload the exact `.bfmod` bytes as a release asset.
+4. Generate the listing and sign it:
+
+```sh
+betterfinder-mod index-entry /tmp/my-mod.bfmod \
+  --repo https://github.com/OWNER/REPO \
+  --release-url https://github.com/OWNER/REPO/releases/download/v1.0.0/my-mod.bfmod \
+  --tag v1.0.0 --commit FULL_40_CHARACTER_COMMIT \
+  --key-id alice:2026-11 --author-key ~/keys/alice.key \
+  --categories WORKFLOW --out mods/alice.my-mod
+```
+
+`--out` can be a file or a directory (a directory gets `listing.json`). Use `--signature BASE64` instead of `--author-key` if you sign elsewhere; without either the listing carries a placeholder signature and will fail.
+
+5. Check the listing against the archive before submitting:
+
+```sh
+betterfinder-mod validate /tmp/my-mod.bfmod --listing mods/alice.my-mod/listing.json --authors ../betterfinder-mod-index/authors
+```
+
+This checks manifest identity and permissions, archive size and SHA-256, and the signature. `--authors` takes a key file or a directory; by default the CLI looks for `authors/<author>.json` next to the listing. Failures are `BF7010` (listing doesn't match the package), `BF7011` (bad signature), `BF7012` (key not trusted for that author) and `BF7013` (archive doesn't match the listing).
+
+6. Submit a PR with `mods/<author>.<name>/listing.json` (and your `authors/<author>.json` the first time) plus optional icon and screenshots. Explain every permission, the license, and the exact release, hash and key. Don't submit generated feed or signature edits.
+
+Signing establishes who published a release, not that it is safe. Maintainers still verify artifact bytes, author identity and full preflight before promotion.
+
+See [permissions](Permissions), [CLI reference](CLI-Reference) and the index's [contribution instructions](https://github.com/bryanthaboi/betterfinder-mod-index/blob/main/CONTRIBUTING.md). The [real world examples](Modding#real-world-examples) all went through this flow.

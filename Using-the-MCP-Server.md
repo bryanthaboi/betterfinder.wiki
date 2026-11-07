@@ -1,21 +1,43 @@
 # Using the MCP server
 
-The built-in MCP surface lets an agent discover the installed catalog, scaffold a workspace, edit contained files, validate, and request a native test session. Read the [MCPServer README](https://github.com/bryanthaboi/betterfinder/blob/main/Packages/MCPServer/README.md) for current command flags, pairing and supported operations.
+The built-in MCP surface lets an agent discover the installed catalog, scaffold a workspace, edit contained files, validate, and request a native test session. Read the [MCPServer README](https://github.com/bryanthaboi/betterfinder/blob/main/Packages/MCPServer/README.md) for the full tool list, flags and consent rules.
 
-The following is a configuration placeholder, not a confirmed transport contract. Replace executable and credential configuration using that README when the MCP owner finalizes it.
+## Connect a client
+
+The app embeds the CLI, so there is nothing to build. Two transports are available.
+
+**Stdio.** The client launches the embedded `betterfinder-mod` itself. Use the absolute path inside the app bundle:
 
 ```json
 {
   "mcpServers": {
-    "betterfinder": {
-      "command": "/ABSOLUTE/PATH/TO/betterfinder-mod",
-      "args": ["mcp", "--stdio"]
+    "betterfinder-mod": {
+      "command": "/Applications/betterfinder.app/Contents/MacOS/betterfinder-mod",
+      "args": ["mcp"]
     }
   }
 }
 ```
 
-Never paste pairing tokens into a prompt or command-line argument. Use the protected credential mechanism documented by the server. Stdio stdout must remain protocol-only.
+or `claude mcp add betterfinder-mod -- /Applications/betterfinder.app/Contents/MacOS/betterfinder-mod mcp`. Adjust the path if the app lives elsewhere. Live tools (load, UI state, screenshot, logs) reach the running app through `~/Library/Application Support/betterfinder/mcp.json`; add `--no-live` to turn them off.
+
+**HTTP.** Choose **Mods → Start MCP Server** in the app, then **Mods → Copy MCP Config**. The clipboard gets a ready-made config containing both servers, with the HTTP one filled in:
+
+```json
+{
+  "mcpServers": {
+    "betterfinder": {
+      "type": "http",
+      "url": "http://127.0.0.1:PORT/mcp",
+      "headers": { "Authorization": "Bearer TOKEN" }
+    }
+  }
+}
+```
+
+`PORT` and `TOKEN` are random and change when the app restarts or the token rotates, so copy the config again after a restart. The server listens on `127.0.0.1` only, and every request must carry the bearer token. (**Copy MCP Config** also starts the server if it isn't running.)
+
+Treat the copied config as a secret: paste it into your client's config file, not into a prompt or a command line. The stdio server's stdout is protocol-only; logs go to stderr.
 
 Ask the agent to discover `mod_api`, scaffold with `mod_scaffold`, read/write only the paired authoring workspace, and validate the exact revision before a load request. Loading and screenshots require native approval. Inspect UI state, own-mod logs and the approved app-window screenshot; do not capture the desktop or unrelated windows.
 

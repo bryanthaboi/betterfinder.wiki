@@ -2,6 +2,8 @@
 
 Set `runtime` to `ts/1` with a `.ts` entry, or `js/1` with a `.js` or `.mjs` entry. Export every manifest handler from that entry module. The host supplies catalog namespaces; there is no Node or DOM API.
 
+One naming difference: the catalog operation is `storage.delete`, but because `delete` is reserved in JavaScript, TS and JS call it `storage.remove(key)`. bfscript uses the catalog name `storage.delete`.
+
 ```sh
 betterfinder-mod scaffold alice.column --language ts --template column
 betterfinder-mod dts --out alice.column/betterfinder.d.ts

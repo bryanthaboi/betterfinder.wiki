@@ -28,4 +28,41 @@ Use [Zip Selection](https://github.com/bryanthaboi/betterfinder/blob/main/exampl
 
 ## Author tests
 
-Script packages can include direct `tests/*.bftest.json` files. Each names a declared hook, supplies a catalog-typed `input` and exactly one expectation: `equals`, `contains`, `matches` or `error`. Use `handler` when multiple functions bind the same hook. `matches` applies to string outputs. Data-only packages cannot have handler tests. See [Rename Guard tests](https://github.com/bryanthaboi/betterfinder/blob/main/examples/rename-guard/tests/trailing-space.bftest.json) and [Zip Selection empty input](https://github.com/bryanthaboi/betterfinder/blob/main/examples/zip-selection/tests/empty-selection.bftest.json). CLI static validation checks fixture shape and types; a configured runtime runner must execute assertions. Manual visible-effect checklists live under each example’s `fixtures/` and do not count as automated execution.
+Script packages can include `tests/*.bftest.json` files, one test per file, directly in `tests/` (no subfolders, at most 64 files, 64 KiB each). `betterfinder-mod validate` and the app's preflight run them in the dry run and fail with `BF8005` when one doesn't match. Data-only packages can't have tests.
+
+```json
+{
+  "name": "trailing-space",
+  "hook": "fileop.before.rename",
+  "handler": "guardRename",
+  "input": {
+    "operationId": "op",
+    "attemptId": "attempt",
+    "origin": "user",
+    "operation": "rename",
+    "items": [
+      { "itemId": "one", "source": { "handle": "file-1", "name": "old", "kind": "file" }, "destinationName": "report " }
+    ]
+  },
+  "expect": { "equals": { "decision": "deny", "reason": "Names must not end with a space." } }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `hook` | Required. A hook your manifest declares. |
+| `input` | Required. The hook's input, typed by the catalog. |
+| `expect` | Required. Exactly one of `equals`, `contains`, `matches` (regex against a string result) or `error` (`true`, or text the error message must contain). |
+| `name` | Optional label shown in failures. Must be unique. |
+| `version` | Optional hook version, default 1. |
+| `handler` | Needed only when several handlers bind the same hook. |
+
+A failure looks like this:
+
+```text
+FAIL examples.rename-guard 1.0.0
+tests/trailing-space.bftest.json: error BF8005: dry run: author test tests/trailing-space.bftest.json: trailing-space failed: expected {"decision":"deny","reason":"wrong"}, got {"decision":"deny","reason":"Names must not end with a space."}
+checks: ... dryRun=fail
+```
+
+See [Rename Guard tests](https://github.com/bryanthaboi/betterfinder/blob/main/examples/rename-guard/tests/trailing-space.bftest.json) and [Zip Selection empty input](https://github.com/bryanthaboi/betterfinder/blob/main/examples/zip-selection/tests/empty-selection.bftest.json). Manual visible-effect checklists under each example's `fixtures/` are separate and are not run automatically.

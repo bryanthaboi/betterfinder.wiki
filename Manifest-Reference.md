@@ -158,7 +158,7 @@ string, pattern `^[a-z0-9][a-z0-9.-]{2,95}$`
 
 | Field | Type | Required |
 |---|---|---|
-| `host` | string, pattern `^[a-z0-9](https://github.com/bryanthaboi/betterfinder/blob/main/docs/modding/reference/[a-z0-9.-]{0,251}[a-z0-9])?$` | yes |
+| `host` | string, pattern `^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$` | yes |
 | `methods` | array of `GET` \| `HEAD` \| `POST` \| `PUT` \| `PATCH` \| `DELETE` (max 6) (unique) | yes |
 | `port` | integer, min 1, max 65535 | no |
 | `scheme` | `https` \| `http` | yes |
@@ -177,7 +177,7 @@ string, pattern `^[a-z0-9][a-z0-9.-]{2,95}$`
 
 | Field | Type | Required |
 |---|---|---|
-| `destinations` | array of string, pattern `^[a-z0-9](https://github.com/bryanthaboi/betterfinder/blob/main/docs/modding/reference/[a-z0-9.-]{0,251}[a-z0-9])?$` (max 16) (unique) | yes |
+| `destinations` | array of string, pattern `^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$` (max 16) (unique) | yes |
 | `kind` | const `"credentials"` | yes |
 | `reason` | `reason` | yes |
 

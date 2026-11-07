@@ -18,8 +18,12 @@ normal file calls use scoped handles and grants. unrestricted process execution 
 
 ## does validate mean safe to enable?
 
-no. inspect all checks. the ordinary cli can exit 0 when its dry run didnt run. the real host still needs preflight + native approval. [troubleshooting](Troubleshooting).
+no. validate now runs a real dry run and tests, but the app still needs preflight + native approval before anything enables. [troubleshooting](Troubleshooting).
+
+## are mod releases signed?
+
+yes. every release in the index is signed with the authors key and the app rejects unsigned or mismatched ones. signing says who published it, not that its safe. [publishing](Publishing-to-the-Mod-Index).
 
 ## can an agent publish for me?
 
-only through the actual server's supported tools and explicit native confirmation for external actions. see [mcp](Using-the-MCP-Server).
+only through the actual server's supported tools and explicit native confirmation for external actions. see [mcp](Using-the-MCP-Server). in the app: mods → start mcp server, then copy mcp config.

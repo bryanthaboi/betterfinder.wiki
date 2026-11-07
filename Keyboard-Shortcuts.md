@@ -62,4 +62,19 @@ from `BetterFinder/Sources/MainMenu.swift`. focused controls can handle keys dif
 | Previous Tab | ⇧⌘[ |
 | File Operations | ⌥⌘O |
 
+## mods menu
+
+| action | shortcut |
+| --- | --- |
+| Manage Mods… | none |
+| Install Mod from File… | none |
+| Load Unpacked Mod… | none |
+| Reload Mods | ⌥⇧⌘R |
+| Safe Mode (checkmark when on) | none |
+| Mod Logs… | none |
+| Start MCP Server / Stop MCP Server | none |
+| Copy MCP Config | none |
+
+other menu items without a shortcut: Rename, Open in Terminal, Switch Pane, Desktop, Zoom, Bring All to Front, Welcome to betterfinder, About, Check for Updates….
+
 space also toggles quick look in the browser. the opt-in windows-keys preset adds enter to open, f2 to rename, backspace to go up and f5 to refresh; check the active pane when f5 is also bound to copy.

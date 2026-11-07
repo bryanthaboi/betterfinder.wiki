@@ -6,4 +6,6 @@ get an available build from [releases](https://github.com/bryanthaboi/betterfind
 
 allow access to folders as u use them. full disk access is separate in system settings; enable it only if u need protected locations. onboarding can help u make betterfinder the default, and u can undo that later.
 
-mods: use settings → mods for browse/installed. nothing auto-enables. local unpacked loading still needs developer integration; see [getting started](Getting-Started).
+mods: settings → mods has browse and installed tabs. install shows the permissions first, checks the authors signature, runs preflight, then asks before enabling. nothing auto-enables. the mods menu has manage mods, install mod from file, load unpacked mod (hot reload), reload mods (⌥⇧⌘R), safe mode and mod logs. see [getting started](Getting-Started).
+
+density: settings → general → listing. compact, regular or comfortable for the sidebar, lists, columns and icons. leave it unset and the theme decides, so the retro themes stay compact.

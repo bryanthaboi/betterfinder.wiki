@@ -93,6 +93,9 @@ Every diagnostic carries a stable `BF####` code, a severity, a package-relative 
 | `BF7008` | error | Duplicate keybinding |
 | `BF7009` | warning | Keybinding without command/control/option modifier |
 | `BF7010` | error | Index listing does not match manifest |
+| `BF7011` | error | Release signature does not verify |
+| `BF7012` | error | Release key is not a trusted key of the author |
+| `BF7013` | error | Release artifact does not match the listing |
 | `BF8001` | error | TypeScript type error |
 | `BF8002` | error | TypeScript syntax error |
 | `BF8003` | error | Script violates the sandbox policy |

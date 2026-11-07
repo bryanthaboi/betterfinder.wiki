@@ -1,6 +1,6 @@
 # betterfinder mod API 1.0.0
 
-Generated from the ModKit catalog (digest `eef99f3079364d7af787eb03a38f5a15f87c34dbdb09d3b89e0f52ecd642d5d9`). Manifest version 1, script format 1, toolchain `modkit/1.0.0 bfscript/1`.
+Generated from the ModKit catalog (digest `f88f29feb22bb3068db1237eed6631f0c5baa3c7f643ec475074c1cd05ffe597`). Manifest version 1, script format 1, toolchain `modkit/1.0.0 bfscript/1`.
 
 ## Limits
 
@@ -374,7 +374,7 @@ One of: `queued`, `running`, `done`, `failed`, `cancelled`
 
 Native control a UINode maps to.
 
-One of: `vstack`, `hstack`, `text`, `markdown`, `button`, `list`, `progress`, `divider`
+One of: `vstack`, `hstack`, `text`, `markdown`, `button`, `list`, `progress`, `divider`, `textField`
 
 ### `GitState`
 
@@ -462,6 +462,7 @@ A browsable location.
 | `id` | `string` | yes |  |
 | `title` | `string` | yes |  |
 | `provider` | `string` | no |  |
+| `folder` | `FileRef` | no | The folder shown, from locations.current only. Its access follows the mod's grants: fs.write destination during a user gesture, otherwise fs.read/fs.write selection; with neither it is a reference only. |
 
 ### `UIListItem`
 
@@ -483,7 +484,8 @@ Data-only description of a native control tree.
 | `id` | `string` | no |  |
 | `text` | `string` | no |  |
 | `label` | `string` | no | Accessibility label. |
-| `command` | `string` | no |  |
+| `command` | `string` | no | Command run on press; for a textField, run on Return with args {id, value, fields}. Buttons receive args {fields} with the panel's current text field values. |
+| `placeholder` | `string` | no | Placeholder of a textField; text is its initial value. |
 | `value` | `number` | no |  |
 | `children` | `UINode[]` | no |  |
 | `items` | `UIListItem[]` | no |  |
@@ -901,6 +903,9 @@ Result of an unrestricted process.
 | `BF7008` | error | Duplicate keybinding |
 | `BF7009` | warning | Keybinding without command/control/option modifier |
 | `BF7010` | error | Index listing does not match manifest |
+| `BF7011` | error | Release signature does not verify |
+| `BF7012` | error | Release key is not a trusted key of the author |
+| `BF7013` | error | Release artifact does not match the listing |
 | `BF8001` | error | TypeScript type error |
 | `BF8002` | error | TypeScript syntax error |
 | `BF8003` | error | Script violates the sandbox policy |
