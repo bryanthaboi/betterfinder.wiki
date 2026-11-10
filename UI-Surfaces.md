@@ -8,8 +8,8 @@ Declare contributions in the manifest and the matching `ui.surfaces` grants. Loc
 | `sidebarSections` | Static known-folder or provided-location entries. Scripted lists use `locations` and `location.list`. |
 | `contextMenu` | Items or background actions referencing commands. |
 | `columns` | `column.values` returns one handle-keyed cell per item; batch, cache and honor revision. Set a cell's `label` when its `text` is glyphs or symbols, so VoiceOver reads a meaning such as "Large, 12 GB" instead. |
-| `statusBar` | Declared item text updated with `ui.setStatusText`. Set `panel` to one of your panel ids and a click opens or closes that panel; `command` runs too if both are set. |
-| `panels` | Left, right or bottom; `docked` or `slideOut`; fill with `ui.setPanel`. Content taller than the panel scrolls. |
+| `statusBar` | Declared item text updated with `ui.setStatusText`. Set `panel` to one of your panel ids and a click opens or closes that panel; `command` runs too if both are set. Items show as soon as the mod is enabled; the user can hide or reorder them in **Settings → Status Bar**. |
+| `panels` | Left, right or bottom; `docked` or `slideOut`; fill with `ui.setPanel`. Content taller than the panel scrolls. Every panel is listed in the **View** menu and the command palette. `ui.showPanel` opens one from a command the user ran. |
 | `previews` | Extension-matched `preview.render` produces a title and node tree. |
 | `views` | Alternative list/grid/columns layouts using your declared columns. |
 | `commands` | `command.run` executes an action and returns a message or operation ticket. |
@@ -21,7 +21,7 @@ Declare contributions in the manifest and the matching `ui.surfaces` grants. Loc
 
 ## ModUINode
 
-The generated scripting type is called `UINode`; native integrations use Mod UI node representations. This is a data tree, not HTML or an AppKit object. Node types are `vstack`, `hstack`, `text`, `markdown`, `button`, `list`, `progress`, `divider`, `textField`, `select`. Fields include optional `id`, `text`, `label`, `command`, `placeholder`, `value`, `children`, `items`, `style`, `icon`, `selected`. A list item has `id`, `title` and optional `subtitle`.
+The generated scripting type is called `UINode`; native integrations use Mod UI node representations. This is a data tree, not HTML or an AppKit object. Node types are `vstack`, `hstack`, `card`, `text`, `markdown`, `icon`, `button`, `list`, `progress`, `divider`, `spacer`, `textField`, `select`. Fields include optional `id`, `text`, `label`, `command`, `placeholder`, `value`, `children`, `items`, `style`, `icon`, `selected`, `color`, `size`, `weight`, `align`, `spacing`, `padding`, `tinted`. A list item has `id`, `title` and optional `subtitle`.
 
 ```ts
 await ui.setPanel("notes", {
@@ -65,6 +65,37 @@ A `list` with a `command` runs it on double-click with args `{ value, fields }`,
 ### Styling
 
 A `text` node takes `style`: `body` (default), `title`, `secondary` or `monospaced`. Colours and fonts come from the active theme. A `button` takes `icon`, an SF Symbol name drawn before its text.
+
+Finer control, all optional and all theme-aware:
+
+| Field | Applies to | Values |
+| --- | --- | --- |
+| `color` | `text`, `icon`, tinted `card` | `primary`, `secondary`, `accent`, `success`, `warning`, `danger` |
+| `size` | `text`, `icon` | point size, 8 to 96 |
+| `weight` | `text`, `icon` | `regular`, `medium`, `semibold`, `bold` |
+| `align` | `text`, and the children of a `vstack` or `card` | `leading`, `center`, `trailing` |
+| `spacing` | `vstack`, `hstack`, `card` | gap between children, 0 to 64 |
+| `padding` | `vstack`, `hstack`, `card` | inset around children, 0 to 64 |
+| `tinted` | `card` | `true` fills the card with its `color` instead of the neutral card background |
+
+Three node types exist for layout. A `card` is a `vstack` drawn on a rounded background. An `icon` shows the SF Symbol named in its `icon` field. A `spacer` takes up the free room in a stack, so in an `hstack` it pushes what follows to the far edge. An `hstack` made only of cards gives them equal widths.
+
+```ts
+{ type: "card", tinted: true, color: "accent", padding: 16, children: [
+  { type: "hstack", spacing: 12, children: [
+    { type: "icon", icon: "cloud.sun.fill", size: 40, color: "warning", label: "Partly cloudy" },
+    { type: "text", text: "72°", size: 38, weight: "bold", label: "Temperature 72 degrees" },
+    { type: "spacer" }
+  ] },
+  { type: "text", text: "Austin", style: "title" }
+] }
+```
+
+Do not rely on colour alone: keep a `label` or text that says the same thing. See [Weather Panel](https://github.com/bryanthaboi/betterfinder-mod-weather-panel).
+
+### Opening a panel
+
+`ui.showPanel("id")` opens one of your panels in the front window if it is closed. It only works inside a command the user ran (a toolbar button, menu item, panel button or status bar click) and fails with `noGesture` anywhere else, so a mod cannot pop its panel open on its own.
 
 ### Current location
 

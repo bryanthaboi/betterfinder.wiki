@@ -21,7 +21,7 @@ The app embeds the CLI, so there is nothing to build. Two transports are availab
 
 The stdio server reaches the running app through `~/Library/Application Support/betterfinder/mcp.json`. Add `--no-live` to disable live tools.
 
-**HTTP.** Choose **Mods → Start MCP Server** in the app, then **Mods → Copy MCP Config**. The clipboard gets a ready-made config containing both servers, with the HTTP one filled in:
+**HTTP.** Turning on **Developer mode** starts the server, and it starts with the app from then on. **Settings → Developer** (shown while developer mode is on) has the switch for it, **Copy MCP Config**, and the other developer actions. You can also choose **Mods → Start MCP Server**, then **Mods → Copy MCP Config**. The clipboard gets a ready-made config containing both servers, with the HTTP one filled in:
 
 ```json
 {
