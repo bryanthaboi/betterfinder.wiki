@@ -39,7 +39,7 @@ The stdio server reaches the running app through `~/Library/Application Support/
 
 Treat the copied config as a secret: paste it into your client's config file, not into a prompt or a command line. The stdio server's stdout is protocol-only; logs go to stderr.
 
-Ask the client to discover `mod_api`, scaffold with `mod_scaffold`, read/write only the paired authoring workspace, and validate the exact revision before a load request. Loading and screenshots require native approval. Inspect UI state, own-mod logs and the approved app-window screenshot; do not capture the desktop or unrelated windows.
+Ask the client to discover `mod_api`, scaffold with `mod_scaffold`, read/write only the paired authoring workspace, and validate the exact revision before a load request. Loading needs **Developer mode**, the switch at the top of **Settings → Mods**. Loading is also refused while **Mods → Safe Mode** is ticked. Loading and screenshots require native approval. Inspect UI state, own-mod logs and the approved app-window screenshot; do not capture the desktop or unrelated windows.
 
 Package only after inspecting the receipt and the intended visible behavior. Repository creation, release uploads and index PRs require explicit review of the exact external action. Client statements such as `confirmed:true` cannot replace native approval. Tool availability and argument schemas must come from the server, not this illustrative workflow.
 

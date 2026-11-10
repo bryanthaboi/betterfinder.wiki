@@ -17,6 +17,8 @@ Inspect every diagnostic, including warnings and `checks`. `validate` runs the r
 
 ## Load unpacked
 
+Turn on **Developer mode**, the switch at the top of **Settings → Mods**. It lets unsigned mods load straight from a folder or the MCP server; they still go through preflight and ask for permissions.
+
 In the app choose **Mods → Load Unpacked Mod…** and pick your mod folder. betterfinder stages an immutable snapshot, runs preflight and asks for native grant approval before enabling it. Choose only scratch files or narrowly scoped roots. Do not copy files into the Mods store by hand.
 
 Other entries in the **Mods** menu: **Manage Mods…** opens Settings → Mods, **Install Mod from File…** installs a `.bfmod`, **Safe Mode** disables every mod until you turn it off, **Mod Logs…** shows each mod's log, and **Start MCP Server** / **Copy MCP Config** are covered in [using the MCP server](Using-the-MCP-Server).

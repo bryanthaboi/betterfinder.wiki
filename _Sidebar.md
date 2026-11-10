@@ -1,5 +1,6 @@
 - [Home](Home)
 - [Installing](Installing)
+- [Building](Building)
 - [Replacing Finder](Replacing-Finder)
 - [Themes](Themes)
 - [Keyboard Shortcuts](Keyboard-Shortcuts)
